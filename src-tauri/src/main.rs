@@ -1,5 +1,22 @@
 // Prevents additional console window on Windows in release, DO NOT REMOVE!!
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+use tauri_plugin_shell::ShellExt;
+use serde::{Deserialize, Serialize};
+
+#[derive(Serialize, Deserialize, Debug)]
+pub struct SubtitleTrack {
+    pub index: usize,
+    pub language: String,
+    pub title: String,
+    pub codec: String,
+}
+
+#[derive(Serialize, Deserialize, Debug)]
+pub struct ExtractedSubtitle {
+    pub text: String,
+    pub format: String, // فرمت فایل خام: ass, srt یا vtt
+}
+
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
@@ -106,8 +123,105 @@ fn is_video_path(path: &str) -> bool {
     media_exts.iter().any(|ext| lower.ends_with(ext))
 }
 
+
+#[tauri::command]
+async fn scan_internal_subtitles(app: tauri::AppHandle, video_path: String) -> Result<Vec<SubtitleTrack>, String> {
+    let output = app.shell().sidecar("ffprobe")
+        .map_err(|e| format!("خطای اجرای ffprobe: {}", e))?
+        .args(["-v", "quiet", "-print_format", "json", "-show_streams", "-select_streams", "s", &video_path])
+        .output()
+        .await
+        .map_err(|e| format!("خطا در خواندن متادیتای ویدیو: {}", e))?;
+
+    if !output.status.success() {
+        return Err("خطا در بررسی استریم‌های ویدیو".to_string());
+    }
+
+    let json_str = String::from_utf8_lossy(&output.stdout);
+    let parsed: serde_json::Value = serde_json::from_str(&json_str).map_err(|e| e.to_string())?;
+    
+    let mut tracks = Vec::new();
+    if let Some(streams) = parsed.get("streams").and_then(|s| s.as_array()) {
+        for stream in streams {
+            let index = stream.get("index").and_then(|i| i.as_u64()).unwrap_or(0) as usize;
+            let codec = stream.get("codec_name").and_then(|c| c.as_str()).unwrap_or("").to_lowercase();
+            
+            let tags = stream.get("tags");
+            let language = tags.and_then(|t| t.get("language")).and_then(|l| l.as_str()).unwrap_or("").to_string();
+            
+            // 👈 استخراج دقیق عنوان ثبت‌شده در متادیتای فیلم (بدون هیچ تغییری)
+            let title = tags.and_then(|t| {
+                t.get("title")
+                    .or_else(|| t.get("TITLE"))
+                    .or_else(|| t.get("Title"))
+                    .or_else(|| t.get("handler_name"))
+                    .or_else(|| t.get("description"))
+            }).and_then(|t| t.as_str()).unwrap_or("").to_string();
+
+            // فقط استریم‌های متنی (فیلتر کردن زیرنویس‌های تصویری مثل DVD/PGS)
+            if codec != "hdmv_pgs_subtitle" && codec != "dvd_subtitle" {
+                tracks.push(SubtitleTrack { index, language, title, codec });
+            }
+        }
+    }
+    
+    Ok(tracks)
+}
+
+#[tauri::command]
+async fn extract_internal_subtitle(app: tauri::AppHandle, video_path: String, stream_index: usize, codec: String) -> Result<ExtractedSubtitle, String> {
+    // تعیین فرمت خروجی دقیقاً مطابق فرمت اصلی داخل فیلم بدون تغییر
+    let format = match codec.as_str() {
+        "ass" | "ssa" => "ass",
+        "webvtt" => "vtt",
+        _ => "srt", // subrip و سایر فرمت‌های متنی
+    };
+
+    let temp_dir = std::env::temp_dir();
+    let temp_file = temp_dir.join(format!("zenith_raw_{}_{}.{}", std::process::id(), stream_index, format));
+    let temp_file_str = temp_file.to_string_lossy().to_string();
+
+    let map_arg = format!("0:{}", stream_index);
+    
+    // 👈 استفاده از -c:s copy برای استخراج خام و دست‌نخورده (بدون پردازش و تبدیل توسط ffmpeg)
+    let output = app.shell().sidecar("ffmpeg")
+        .map_err(|e| format!("خطای اجرای ffmpeg: {}", e))?
+        .args([
+            "-y", 
+            "-i", &video_path, 
+            "-map", &map_arg, 
+            "-c:s", "copy",
+            &temp_file_str
+        ])
+        .output()
+        .await
+        .map_err(|e| format!("خطا در فرآیند استخراج خام: {}", e))?;
+
+    if !temp_file.exists() {
+        let err_msg = String::from_utf8_lossy(&output.stderr);
+        return Err(format!("فایل زیرنویس خام ایجاد نشد: {}", err_msg));
+    }
+
+    let bytes = std::fs::read(&temp_file).map_err(|e| e.to_string())?;
+    let _ = std::fs::remove_file(&temp_file);
+
+    // حذف خودکار هدر BOM در صورت وجود و خواندن رشته
+    let content = if bytes.starts_with(&[0xEF, 0xBB, 0xBF]) {
+        String::from_utf8_lossy(&bytes[3..]).to_string()
+    } else {
+        String::from_utf8_lossy(&bytes).to_string()
+    };
+
+    Ok(ExtractedSubtitle {
+        text: content,
+        format: format.to_string(),
+    })
+}
+
+
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
@@ -135,8 +249,24 @@ fn main() {
             report_video_status,
             copy_text_to_clipboard,
             copy_image_to_clipboard,
-            get_cli_args
+            get_cli_args,
+            scan_internal_subtitles,
+            extract_internal_subtitle,
+            read_text_file
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+
+#[tauri::command]
+fn read_text_file(file_path: String) -> Result<String, String> {
+    let bytes = std::fs::read(&file_path).map_err(|e| e.to_string())?;
+    // حذف هدر BOM در صورت وجود و تبدیل ایمن به متن
+    let content = if bytes.starts_with(&[0xEF, 0xBB, 0xBF]) {
+        String::from_utf8_lossy(&bytes[3..]).to_string()
+    } else {
+        String::from_utf8_lossy(&bytes).to_string()
+    };
+    Ok(content)
 }

@@ -103,6 +103,7 @@ pub fn run() {
             file_path: Mutex::new(None),
         })
         // 👈 خواندن فایل وقتی برنامه بسته بوده و تازه اجرا شده
+        .plugin(tauri_plugin_shell::init())
         .setup(|app| {
             let args: Vec<String> = std::env::args().collect();
             if let Some(file_path) = find_valid_file_path(&args) {
@@ -118,7 +119,9 @@ pub fn run() {
             perform_window_action,
             get_startup_file,
             copy_image_to_clipboard,
-            copy_text_to_clipboard
+            copy_text_to_clipboard,
+            scan_internal_subtitles,
+            extract_internal_subtitle
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
@@ -153,7 +156,74 @@ fn copy_text_to_clipboard(app: tauri::AppHandle, text: String) -> Result<(), Str
 }
 
 
+use tauri_plugin_shell::ShellExt;
+use serde::{Deserialize, Serialize};
 
+#[derive(Serialize, Deserialize)]
+pub struct SubtitleTrack {
+    pub index: usize,
+    pub language: String,
+    pub title: String,
+    pub codec: String,
+}
+
+#[tauri::command]
+async fn scan_internal_subtitles(app: tauri::AppHandle, video_path: String) -> Result<Vec<SubtitleTrack>, String> {
+    // اسکن ویدیو توسط ffprobe جاسازی شده در برنامه
+    let output = app.shell().sidecar("ffprobe")
+        .map_err(|e| e.to_string())?
+        .args(["-v", "quiet", "-print_format", "json", "-show_streams", "-select_streams", "s", &video_path])
+        .output()
+        .await
+        .map_err(|e| e.to_string())?;
+
+    if !output.status.success() {
+        return Err("خطا در اسکن ویدیو".to_string());
+    }
+
+    let json_str = String::from_utf8_lossy(&output.stdout);
+    let parsed: serde_json::Value = serde_json::from_str(&json_str).map_err(|e| e.to_string())?;
+    
+    let mut tracks = Vec::new();
+    if let Some(streams) = parsed.get("streams").and_then(|s| s.as_array()) {
+        for stream in streams {
+            let index = stream.get("index").and_then(|i| i.as_u64()).unwrap_or(0) as usize;
+            let codec = stream.get("codec_name").and_then(|c| c.as_str()).unwrap_or("unknown").to_string();
+            
+            let tags = stream.get("tags");
+            let language = tags.and_then(|t| t.get("language")).and_then(|l| l.as_str()).unwrap_or("und").to_string();
+            let title = tags.and_then(|t| t.get("title")).and_then(|t| t.as_str()).unwrap_or("").to_string();
+            
+            // فرمت‌های تصویری مثل pgs قابل تبدیل به متن ساده نیستند، پس فیلتر می‌شوند
+            if codec != "hdmv_pgs_subtitle" && codec != "dvd_subtitle" {
+                tracks.push(SubtitleTrack { index, language, title, codec });
+            }
+        }
+    }
+    
+    Ok(tracks)
+}
+
+#[tauri::command]
+async fn extract_internal_subtitle(app: tauri::AppHandle, video_path: String, stream_index: usize) -> Result<String, String> {
+    // استخراج زیرنویس در قالب WebVTT به صورت مستقیم در حافظه (بدون ساخت فایل در هارد)
+    let map_arg = format!("0:{}", stream_index);
+    let output = app.shell().sidecar("ffmpeg")
+        .map_err(|e| e.to_string())?
+        .args([
+            "-y", 
+            "-i", &video_path, 
+            "-map", &map_arg, 
+            "-f", "webvtt", 
+            "-" // این علامت باعث می‌شود خروجی به جای فایل، در خروجی استاندارد چاپ شود
+        ])
+        .output()
+        .await
+        .map_err(|e| e.to_string())?;
+
+    let vtt_content = String::from_utf8_lossy(&output.stdout).to_string();
+    Ok(vtt_content)
+}
 
 
 

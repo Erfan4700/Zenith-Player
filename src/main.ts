@@ -319,21 +319,33 @@ function playLocalPath(filePath: string) {
 
     try {
         const { convertFileSrc } = (window as any).__TAURI__.core;
-        
-        // تبدیل مسیر واقعی سیستم‌عامل (مثلاً C:\Videos\movie.mp4) به آدرس قابل پخش
         const assetUrl = convertFileSrc(filePath);
         const fileName = filePath.split(/[/\\]/).pop() || "Local Video";
 
+        // مخفی‌سازی کادر آدرس و دراپ به محض شروع
+        const dropZone = document.getElementById('drop-zone');
+        const onlineLinkContainer = document.getElementById('online-link-container');
+        if (dropZone) dropZone.classList.add('hidden');
+        if (onlineLinkContainer) onlineLinkContainer.classList.add('hidden');
+
+        if ((window as any).handleOpenFilePath) {
+            (window as any).handleOpenFilePath(filePath);
+        }
+
         const videoElement = document.querySelector('video') as HTMLVideoElement;
         if (videoElement) {
+            videoElement.crossOrigin = 'anonymous'; // 👈 رفع خطای CORS برای اسکرین‌شات
             videoElement.src = assetUrl;
             videoElement.load();
             videoElement.play().catch(err => console.error("Playback failed:", err));
             
-            // به‌روزرسانی نام در Titlebar
             if ((window as any).updateTitlebar) {
                 (window as any).updateTitlebar(fileName);
             }
+        }
+
+        if ((window as any).loadInternalSubtitles) {
+            (window as any).loadInternalSubtitles(filePath);
         }
     } catch (err) {
         console.error("Error playing local file path:", err);
@@ -341,7 +353,7 @@ function playLocalPath(filePath: string) {
 }
 
 // اکسپوز به سراسر برنامه
-(window as any).playLocalPath = playLocalPath;
+// (window as any).playLocalPath = playLocalPath;
 
 document.addEventListener('DOMContentLoaded', async () => {
     // ۱. بررسی فایل ارسالی هنگام اجرای اولیه برنامه (وقتی برنامه از ابتدا بسته بوده)
@@ -367,11 +379,26 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // ۳. گوش دادن به درگ و دراپ مستقیم فایل‌ها داخل خود پنجره پلیر
     if (appWindow && appWindow.onDragDropEvent) {
-        await appWindow.onDragDropEvent((event: any) => {
+        await appWindow.onDragDropEvent(async (event: any) => {
             if (event.payload && event.payload.type === 'drop') {
                 const paths = event.payload.paths as string[];
-                if (paths && paths.length > 0) {
-                    playLocalPath(paths[0]);
+                if (!paths || paths.length === 0) return;
+
+                const videoExts = ['.mp4', '.mkv', '.avi', '.mov', '.webm', '.ts', '.flv', '.wmv'];
+                const subExts = ['.srt', '.vtt', '.ass'];
+
+                // تفکیک فایل‌های ویدیو و زیرنویس
+                const videoPath = paths.find(p => videoExts.some(ext => p.toLowerCase().endsWith(ext)));
+                const subPaths = paths.filter(p => subExts.some(ext => p.toLowerCase().endsWith(ext)));
+
+                // ۱. اگر فیلمی درگ شده بود، فیلم را پخش کن
+                if (videoPath) {
+                    playLocalPath(videoPath);
+                }
+
+                // ۲. اگر زیرنویسی درگ شده بود، آن را به عنوان زیرنویس خارجی بارگذاری کن
+                if (subPaths.length > 0 && (window as any).loadExternalSubtitlesFromPaths) {
+                    await (window as any).loadExternalSubtitlesFromPaths(subPaths);
                 }
             }
         });

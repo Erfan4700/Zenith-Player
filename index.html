@@ -191,6 +191,9 @@
         .sub-word {
             display: inline-block !important;
             vertical-align: baseline;
+            direction: inherit !important;
+            unicode-bidi: normal !important;
+            will-change: transform;
             background-color: transparent !important;
             box-shadow: none !important;
             border: 1px solid transparent !important;
@@ -208,7 +211,6 @@
                         background-color 0.15s ease,
                         border-color 0.15s ease,
                         box-shadow 0.15s ease !important;
-            will-change: transform;
         }
 
         /* ۱. حالت هاور: شیشه‌ای نیمه‌شفاف با بردر ملایم فیروزه‌ای/آبی بدون تغییر رنگ متن */
@@ -1711,6 +1713,93 @@
             color: var(--accent-color);
             font-weight: 600;
             box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .item-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .item-title-text {
+            flex: 1;
+            word-break: break-word;
+            padding-right: 8px;
+        }
+        
+        .action-icon-group {
+            display: flex;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .playlist-item:hover .action-icon-group,
+        .bookmark-item:hover .action-icon-group {
+            opacity: 1;
+        }
+
+        .action-icon-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 6px;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+        }
+        .action-icon-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            transform: scale(1.1);
+        }
+        
+        /* 👈 تضمین اعمال رنگ پین و مارک در هر دو پنل با important */
+        .bookmark-actions .action-icon-btn.active-pin,
+        .action-icon-btn.active-pin {
+            color: #38bdf8 !important;
+            background: rgba(56, 189, 248, 0.15) !important;
+            border-color: rgba(56, 189, 248, 0.4) !important;
+        }
+        .bookmark-actions .action-icon-btn.active-mark,
+        .action-icon-btn.active-mark {
+            color: #fbbf24 !important;
+            background: rgba(251, 191, 36, 0.15) !important;
+            border-color: rgba(251, 191, 36, 0.4) !important;
+        }
+        .action-icon-btn.delete-btn:hover {
+            color: #ef4444 !important;
+            background: rgba(239, 68, 68, 0.15) !important;
+            border-color: rgba(239, 68, 68, 0.4) !important;
+        }
+
+        /* حالت نشان‌شده (Marked) */
+        .playlist-item.marked,
+        .bookmark-item.marked {
+            border-color: rgba(251, 191, 36, 0.6) !important;
+            background: radial-gradient(circle at 30% 25%, rgba(251, 191, 36, 0.15), var(--bg-deep) 90%) !important;
+            box-shadow: 0 4px 15px rgba(251, 191, 36, 0.15) !important;
+        }
+
+        body.light-theme .playlist-item.marked,
+        body.light-theme .bookmark-item.marked {
+            background: rgba(251, 191, 36, 0.1) !important;
+            border-color: #fbbf24 !important;
+        }
+        
+        .drag-handle {
+            cursor: grab;
+            color: var(--text-muted);
+            padding: 0 4px;
+            opacity: 0.5;
+        }
+        .drag-handle:hover { opacity: 1; color: #fff; }
+        .playlist-item.dragging {
+            opacity: 0.5;
+            border: 2px dashed var(--accent-color);
         }
 
         .add-file-btn {
@@ -4235,7 +4324,7 @@ body.light-theme #pin-button:hover {
 
     <!-- Main player container -->
     <div class="player-container" id="player-container">
-        <video id="video" playsinline></video>
+        <video id="video" playsinline crossorigin="anonymous"></video>
 
         <!-- Online link input bar -->
         <div id="online-link-container" dir="rtl">
@@ -4403,7 +4492,7 @@ body.light-theme #pin-button:hover {
                 </label>
             </div>
             <div id="primary-sub-settings">
-                <div class="settings-row"><select id="primary-sub-select"></select></div>
+                <div class="settings-row"><select id="primary-sub-select"><option value="-1">OFF</option></select></div>
                 <div class="settings-row"><label>Size:</label><input type="range" class="subtitle-slider" data-target="primary" id="primary-fontsize-slider" min="14" max="60" value="22"></div>
                 <div class="settings-row"><label>Direction:</label><div class="options-container direction-buttons" data-target="primary"><button data-value="rtl" class="active">RTL</button><button data-value="ltr">LTR</button></div></div>
                 <div class="settings-row"><label>Color:</label><div class="options-container color-options" data-target="primary" data-prop="color"><button style="background-color:black;border:1px solid #777" data-value="black"></button><button style="background-color:#FFFFFF" data-value="#FFFFFF"></button><button style="background-color:#fbbf24" data-value="#fbbf24"></button><button style="background-color:#38bdf8" data-value="#38bdf8"></button><button style="background-color:#4ade80" data-value="#4ade80"></button><button style="background-color:red" data-value="red"></button></div></div>
@@ -4413,7 +4502,7 @@ body.light-theme #pin-button:hover {
         <div class="settings-section">
             <div class="settings-title"><span>Subtitle 2:</span><label class="toggle-switch"><input type="checkbox" id="secondary-sub-toggle"><span class="slider"></span></label></div>
             <div id="secondary-sub-settings" style="display:none;">
-                <div class="settings-row"><select id="secondary-sub-select"></select></div>
+                <div class="settings-row"><select id="secondary-sub-select"><option value="-1">OFF</option></select></div>
                 <div class="settings-row"><label>Size:</label><input type="range" class="subtitle-slider" data-target="secondary" id="secondary-fontsize-slider" min="14" max="60" value="19"></div>
                 <div class="settings-row"><label>Direction:</label><div class="options-container direction-buttons" data-target="secondary"><button data-value="rtl">RTL</button><button data-value="ltr" class="active">LTR</button></div></div>
                 <div class="settings-row"><label>Color:</label><div class="options-container color-options" data-target="secondary" data-prop="color"><button style="background-color:black;border:1px solid #777" data-value="black"></button><button style="background-color:#FFFFFF" data-value="#FFFFFF"></button><button style="background-color:#fbbf24" data-value="#fbbf24"></button><button style="background-color:#38bdf8" data-value="#38bdf8"></button><button style="background-color:#4ade80" data-value="#4ade80"></button><button style="background-color:red" data-value="red"></button></button></div></div>
@@ -4438,11 +4527,13 @@ body.light-theme #pin-button:hover {
                     <canvas id="draw-canvas" style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 5; cursor: crosshair; touch-action: none;"></canvas>
                 </div>
 
-                <div class="modal-filters" id="screenshot-filters">
-                    <span style="font-size:12px; margin-left:6px; opacity:0.8;">Color Filter:</span>
-                    <button data-filter="normal" class="active">Regular</button>
-                    <button data-filter="luma">Luma</button>
-                    <button data-filter="color">Invert</button>
+                <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 12px; width: 100%;">
+                    <span style="font-size:12px; opacity:0.8;">Color Filter:</span>
+                    <div class="direction-buttons" id="screenshot-filters" style="width: auto;">
+                        <button data-filter="normal" class="active">Regular</button>
+                        <button data-filter="luma">Luma</button>
+                        <button data-filter="color">Invert</button>
+                    </div>
                 </div>
                 <div class="modal-actions">
                     <button class="action-btn primary" id="download-screenshot-btn">
@@ -4667,37 +4758,43 @@ body.light-theme #pin-button:hover {
         };
 
         // تابع مدیریت پخش مستقیم مسیر
-        const handleOpenFilePath = (filePath) => {
-    if (!filePath || typeof filePath !== 'string') return;
-    
-    const cleanPath = filePath.replace(/^["']|["']$/g, '').trim();
-    const videoExtensions = ['.mp4', '.mkv', '.avi', '.mov', '.webm', '.ts', '.flv'];
-    const isVideo = videoExtensions.some(ext => cleanPath.toLowerCase().endsWith(ext));
-    
-    if (!isVideo) return;
+        const handleOpenFilePath = (filePath, autoPlay = true) => {
+            if (!filePath || typeof filePath !== 'string') return;
+            const cleanPath = filePath.replace(/^["']|["']$/g, '').trim();
+            const fileName = cleanPath.split(/[\\/]/).pop() || 'Video';
+            const finalUrl = convertLocalPathToUrl(cleanPath);
 
-    const fileName = cleanPath.split(/[\\/]/).pop() || 'Video';
-    const finalUrl = convertLocalPathToUrl(cleanPath);
+            dropZone.classList.add('hidden');
+            onlineLinkContainer.classList.add('hidden');
 
-    // بررسی اینکه آیا ویدیو از قبل در پلی‌لیست هست یا خیر
-    const existingIndex = loadedVideos.findIndex(v => v.path === cleanPath || v.name === fileName);
-    
-    if (existingIndex !== -1) {
-        // اگر هست، همان را پلی کن
-        loadVideo(existingIndex);
-    } else {
-        // اگر نیست، به پلی‌لیست اضافه کن و سپس لود کن
-        loadedVideos.push({
-            name: fileName,
-            path: cleanPath,
-            url: finalUrl
-        });
-        populatePlaylistUI();
-        loadVideo(loadedVideos.length - 1);
-    }
+            const existingIndex = loadedVideos.findIndex(v => v.path === cleanPath || v.name === fileName);
+            
+            if (existingIndex !== -1) {
+                if (autoPlay) loadVideo(existingIndex);
+            } else {
+                loadedVideos.push({
+                    name: fileName,
+                    path: cleanPath,
+                    url: finalUrl,
+                    pinned: false,
+                    marked: false
+                });
+                
+                // فقط اگر دستوری برای پخش بود یا هیچ ویدیویی در حال پخش نبود، پخش کن
+                if (autoPlay || currentVideoIndex === -1) {
+                    populatePlaylistUI();
+                    loadVideo(loadedVideos.length - 1);
+                } else {
+                    populatePlaylistUI(); // فقط لیست را بی‌صدا آپدیت کن
+                }
+            }
 
-    showToast(`🎬 Playing: ${fileName}`, 3000);
-};
+            if (window.loadInternalSubtitles) {
+                window.loadInternalSubtitles(cleanPath);
+            }
+        };
+        window.handleOpenFilePath = handleOpenFilePath;
+
 
 
         // ۱. بررسی آرگومان‌های ورودی در زمان استارت اولیه برنامه
@@ -4950,19 +5047,94 @@ const getWordAtCoords = (x, y) => {
                     }).filter(Boolean).join('\\n\\n');
                     return 'WEBVTT\\n\\n' + vttContent;
                 };
-                const parseVttCues = vttText => {
+                const parseVttCues = (rawText) => {
+                    if (!rawText) return [];
+                    const normalized = rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+                    const blocks = normalized.split(/\n\s*\n/);
                     const cues = [];
-                    const lines = vttText.split('\\n');
-                    for (let i = 0; i < lines.length; i++) {
-                        if (lines[i].includes('-->')) {
-                            const [startStr, endStr] = lines[i].split(' --> ');
-                            const textLines = [];
-                            while (lines[++i] && lines[i].trim()) textLines.push(lines[i]);
-                            cues.push({ start: timeStrToSeconds(startStr), end: timeStrToSeconds(endStr), text: textLines.join(' ') });
-                        }
+
+                    for (const block of blocks) {
+                        const lines = block.trim().split('\n');
+                        const timeLine = lines.find(l => l.includes('-->'));
+                        if (!timeLine) continue;
+
+                        const timeIndex = lines.indexOf(timeLine);
+                        const [startStr, endStrWithSettings] = timeLine.split('-->');
+                        if (!startStr || !endStrWithSettings) continue;
+
+                        // پاکسازی زمان‌ها از تنظیمات احتمالی مانند line:90%
+                        const cleanStart = startStr.trim().replace(',', '.');
+                        const cleanEnd = endStrWithSettings.trim().split(/\s+/)[0].replace(',', '.');
+
+                        // خواندن متن زیر زمان
+                        const textLines = lines.slice(timeIndex + 1)
+                            .map(l => l.trim())
+                            .filter(Boolean);
+
+                        if (textLines.length === 0) continue;
+
+                        // پاکسازی انواع تگ‌های استایل
+                        let text = textLines.join(' ')
+                            .replace(/<[^>]*>/g, '')   // حذف تگ‌های HTML/WebVTT
+                            .replace(/\{[^}]*\}/g, '') // حذف تگ‌های استایل ASS/SSA
+                            .replace(/\\N/g, ' ')      // تبدیل خط جدید به فاصله
+                            .trim();
+
+                        // اگر متنی باقی نماند، اصلاً کیو نساز تا کادر خالی ظاهر نشود
+                        if (!text) continue;
+
+                        cues.push({
+                            start: timeStrToSeconds(cleanStart),
+                            end: timeStrToSeconds(cleanEnd),
+                            text: text
+                        });
                     }
                     return cues;
                 };
+                // پارسر اختصاصی زیرنویس‌های ASS/SSA در جاوااسکریپت
+                const parseAssToCues = (assText) => {
+                    if (!assText) return [];
+                    const lines = assText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+                    const cues = [];
+
+                    for (let line of lines) {
+                        line = line.trim();
+                        if (!line.startsWith('Dialogue:')) continue;
+
+                        const parts = line.substring(9).split(',');
+                        if (parts.length < 10) continue;
+
+                        const startStr = parts[1].trim();
+                        const endStr = parts[2].trim();
+                        const rawText = parts.slice(9).join(',');
+
+                        let cleanText = rawText
+                            .replace(/\{[^}]*\}/g, '')
+                            .replace(/\\N/g, ' ')
+                            .replace(/\\n/g, ' ')
+                            .trim();
+
+                        if (!cleanText) continue;
+
+                        cues.push({
+                            start: timeStrToSeconds(startStr),
+                            end: timeStrToSeconds(endStr),
+                            text: cleanText
+                        });
+                    }
+                    return cues;
+                };
+
+                const parseRawSubtitle = (rawText, format) => {
+                    if (format === 'ass' || format === 'ssa') {
+                        return parseAssToCues(rawText);
+                    }
+                    // فرمت‌های SRT و VTT
+                    return parseVttCues(rawText);
+                };
+
+
+            
                 self.onmessage = function(e) {
                     const { files, id } = e.data;
                     try {
@@ -5206,15 +5378,29 @@ const getWordAtCoords = (x, y) => {
                     if (addBtn) addBtn.addEventListener('click', () => addBookmarkWithPrompt());
                     return;
                 }
+                
                 let html = `<div style="margin-bottom:15px;"><h3>Bookmarks</h3></div>`;
-                currentBookmarks.forEach((bm, idx) => {
+                
+                // 👈 کپی هوشمند: ایندکس اورجینال را حفظ می‌کنیم تا دکمه‌ها آرایه اصلی را درست هدف بگیرند
+                const sortedBookmarks = currentBookmarks.map((bm, originalIndex) => ({ ...bm, originalIndex }))
+                    .sort((a, b) => {
+                        if (a.pinned && !b.pinned) return -1;
+                        if (!a.pinned && b.pinned) return 1;
+                        return a.time - b.time;
+                    });
+
+                sortedBookmarks.forEach((bm) => {
+                    const markedClass = bm.marked ? 'marked' : '';
+                    const idx = bm.originalIndex; // همیشه به دیتای واقعی اشاره می‌کند
                     html += `
-                        <div class="bookmark-item" data-index="${idx}">
+                        <div class="bookmark-item ${markedClass}" data-index="${idx}">
                             <div class="bookmark-info">
                                 <span class="bookmark-name" title="Click to seek">${escapeHtml(bm.name)}</span>
                                 <span class="bookmark-time">${formatBookmarkTime(bm.time)}</span>
                             </div>
                             <div class="bookmark-actions">
+                                <button class="action-icon-btn ${bm.pinned ? 'active-pin' : ''}" data-action="pin" data-index="${idx}" title="Pin">${pinIconSVG}</button>
+                                <button class="action-icon-btn ${bm.marked ? 'active-mark' : ''}" data-action="mark" data-index="${idx}" title="Mark">${markIconSVG}</button>
                                 <button class="edit-btn" data-index="${idx}" title="Edit">${editIconSVG}</button>
                                 <button class="delete-btn" data-index="${idx}" title="Delete">${deleteIconSVG}</button>
                                 <button class="goto-btn" data-index="${idx}" title="Go">${gotoIconSVG}</button>
@@ -5224,49 +5410,41 @@ const getWordAtCoords = (x, y) => {
                 });
                 html += `<button class="add-bookmark-btn" id="panel-add-bookmark">Add Bookmark+</button>`;
                 panel.innerHTML = html;
-                // attach events
-                document.querySelectorAll('.edit-btn').forEach(btn => {
+
+                document.querySelectorAll('.bookmark-actions button').forEach(btn => {
                     btn.addEventListener('click', async (e) => {
-                        e.stopPropagation(); // جلوگیری از بسته شدن دیالوگ با کلیک روی دکمه
+                        e.stopPropagation();
                         const idx = parseInt(btn.dataset.index);
-                        const newName = await showFloatingDialog(
-                            'Edit Bookmark', 
-                            currentBookmarks[idx].name, 
-                            btn
-                        );
+                        const action = btn.dataset.action;
                         
-                        if (newName !== null && newName.trim()) {
-                            currentBookmarks[idx].name = newName.trim();
+                        if (action === 'pin') {
+                            currentBookmarks[idx].pinned = !currentBookmarks[idx].pinned;
                             saveBookmarksForCurrentVideo();
-                            renderBookmarkPanel();
+                        } else if (action === 'mark') {
+                            currentBookmarks[idx].marked = !currentBookmarks[idx].marked;
+                            saveBookmarksForCurrentVideo();
+                        } else if (btn.classList.contains('edit-btn')) {
+                            const newName = await showFloatingDialog('Edit Bookmark', currentBookmarks[idx].name, btn);
+                            if (newName !== null && newName.trim()) {
+                                currentBookmarks[idx].name = newName.trim();
+                                saveBookmarksForCurrentVideo();
+                            }
+                        } else if (btn.classList.contains('delete-btn')) {
+                            currentBookmarks.splice(idx, 1);
+                            saveBookmarksForCurrentVideo();
+                            showToast('Bookmark deleted');
+                        } else if (btn.classList.contains('goto-btn')) {
+                            const time = currentBookmarks[idx].time;
+                            video.currentTime = time;
+                            video.play().catch(e => console.log);
+                            showToast(`Jumped to ${formatBookmarkTime(time)}`);
                         }
                     });
                 });
-                document.querySelectorAll('.delete-btn').forEach(btn => {
-                    btn.addEventListener('click', (e) => {
-                        const idx = parseInt(btn.dataset.index);
-                        currentBookmarks.splice(idx, 1);
-                        saveBookmarksForCurrentVideo();
-                        showToast('Bookmark deleted');
-                    });
-                });
-                document.querySelectorAll('.goto-btn').forEach(btn => {
-                    btn.addEventListener('click', (e) => {
-                        const idx = parseInt(btn.dataset.index);
-                        const time = currentBookmarks[idx].time;
-                        video.currentTime = time;
-                        video.play().catch(e => console.log);
-                        if (bookmarkPanel.classList.contains('visible')) {
-                            bookmarkPanel.classList.remove('visible');
-                            isBookmarkPanelVisible = false;
-                        }
-                        showToast(`Jumped to ${formatBookmarkTime(time)}`);
-                    });
-                });
+                
                 const addBtn = document.getElementById('panel-add-bookmark');
                 if (addBtn) addBtn.addEventListener('click', () => addBookmarkWithPrompt());
             }
-
             // ============================================
             // FLOATING BOOKMARK DIALOG (GLASS STYLE)
             // ============================================
@@ -5574,19 +5752,92 @@ const getWordAtCoords = (x, y) => {
                 }).filter(Boolean).join('\n\n');
                 return `WEBVTT\n\n${vttContent}`;
             };
-            const parseVttCues = vttText => {
+            const parseVttCues = (rawText) => {
+                if (!rawText) return [];
+                const normalized = rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+                const blocks = normalized.split(/\n\s*\n/);
                 const cues = [];
-                const lines = vttText.split('\n');
-                for (let i = 0; i < lines.length; i++) {
-                    if (lines[i].includes('-->')) {
-                        const [startStr, endStr] = lines[i].split(' --> ');
-                        const textLines = [];
-                        while (lines[++i] && lines[i].trim()) textLines.push(lines[i]);
-                        cues.push({ start: timeStrToSeconds(startStr), end: timeStrToSeconds(endStr), text: textLines.join(' ') });
-                    }
+
+                for (const block of blocks) {
+                    const lines = block.trim().split('\n');
+                    const timeLine = lines.find(l => l.includes('-->'));
+                    if (!timeLine) continue;
+
+                    const timeIndex = lines.indexOf(timeLine);
+                    const [startStr, endStrWithSettings] = timeLine.split('-->');
+                    if (!startStr || !endStrWithSettings) continue;
+
+                    // پاکسازی زمان‌ها از تنظیمات احتمالی مانند line:90%
+                    const cleanStart = startStr.trim().replace(',', '.');
+                    const cleanEnd = endStrWithSettings.trim().split(/\s+/)[0].replace(',', '.');
+
+                    // خواندن متن زیر زمان
+                    const textLines = lines.slice(timeIndex + 1)
+                        .map(l => l.trim())
+                        .filter(Boolean);
+
+                    if (textLines.length === 0) continue;
+
+                    // پاکسازی انواع تگ‌های استایل
+                    let text = textLines.join(' ')
+                        .replace(/<[^>]*>/g, '')   // حذف تگ‌های HTML/WebVTT
+                        .replace(/\{[^}]*\}/g, '') // حذف تگ‌های استایل ASS/SSA
+                        .replace(/\\N/g, ' ')      // تبدیل خط جدید به فاصله
+                        .trim();
+
+                    // اگر متنی باقی نماند، اصلاً کیو نساز تا کادر خالی ظاهر نشود
+                    if (!text) continue;
+
+                    cues.push({
+                        start: timeStrToSeconds(cleanStart),
+                        end: timeStrToSeconds(cleanEnd),
+                        text: text
+                    });
                 }
                 return cues;
             };
+            // پارسر اختصاصی زیرنویس‌های ASS/SSA در جاوااسکریپت
+            const parseAssToCues = (assText) => {
+                if (!assText) return [];
+                const lines = assText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+                const cues = [];
+
+                for (let line of lines) {
+                    line = line.trim();
+                    if (!line.startsWith('Dialogue:')) continue;
+
+                    const parts = line.substring(9).split(',');
+                    if (parts.length < 10) continue;
+
+                    const startStr = parts[1].trim();
+                    const endStr = parts[2].trim();
+                    const rawText = parts.slice(9).join(',');
+
+                    let cleanText = rawText
+                        .replace(/\{[^}]*\}/g, '')
+                        .replace(/\\N/g, ' ')
+                        .replace(/\\n/g, ' ')
+                        .trim();
+
+                    if (!cleanText) continue;
+
+                    cues.push({
+                        start: timeStrToSeconds(startStr),
+                        end: timeStrToSeconds(endStr),
+                        text: cleanText
+                    });
+                }
+                return cues;
+            };
+
+            const parseRawSubtitle = (rawText, format) => {
+                if (format === 'ass' || format === 'ssa') {
+                    return parseAssToCues(rawText);
+                }
+                // فرمت‌های SRT و VTT
+                return parseVttCues(rawText);
+            };
+
 
             // دریافت شناسه ۱۰۰٪ یکتا و مشترک بر اساس نام خالص فایل
             const getCurrentVideoId = () => {
@@ -5812,8 +6063,108 @@ const getWordAtCoords = (x, y) => {
                 enforceMaxPlaybackRate();
                 speedDisplay.textContent = `${video.playbackRate.toFixed(1)}x`;
             };
+            
 
-            // ---------- Video management ----------
+            // متغیر قفل برای جلوگیری از اجرای چندباره و همزمان
+            let isExtractingSubtitles = false;
+
+            window.loadInternalSubtitles = async function(filePath) {
+                if (!filePath || isExtractingSubtitles) return;
+
+                if (loadedSubtitles.some(s => s.isInternal && s.videoPath === filePath)) {
+                    return;
+                }
+
+                
+                isExtractingSubtitles = true;
+
+                const pSelect = document.getElementById('primary-sub-select');
+                const sSelect = document.getElementById('secondary-sub-select');
+                if (pSelect) pSelect.innerHTML = `<option value="-1">⏳ در حال دریافت...</option>`;
+                if (sSelect) sSelect.innerHTML = `<option value="-1">⏳ در حال دریافت...</option>`;
+
+                try {
+                    loadedSubtitles = loadedSubtitles.filter(s => !s.isInternal);
+
+                    const tracks = await window.__TAURI__.core.invoke('scan_internal_subtitles', { videoPath: filePath });
+                    
+                    if (tracks && tracks.length > 0) {
+                        for (let track of tracks) {
+                            if (loadedSubtitles.some(s => s.isInternal && s.videoPath === filePath && s.streamIndex === track.index)) {
+                                continue;
+                            }
+
+                            // 👈 ارسال نوع کدک به راست برای استخراج خام (-c:s copy)
+                            const extracted = await window.__TAURI__.core.invoke('extract_internal_subtitle', { 
+                                videoPath: filePath, 
+                                streamIndex: track.index,
+                                codec: track.codec
+                            });
+                            
+                            // 👈 تمام پردازش متن در جاوااسکریپت انجام می‌شود
+                            const parsedCues = parseRawSubtitle(extracted.text, extracted.format);
+
+                            // 👈 نام‌گذاری دقیقاً همان نام اصلی زیرنویس (بدون کلمات اضافی و پیشوند)
+                            let finalName = '';
+                            if (track.title && track.title.trim().length > 0) {
+                                finalName = track.title.trim();
+                            } else {
+                                const langMap = {
+                                    'per': 'فارسی (Persian)',
+                                    'fas': 'فارسی (Persian)',
+                                    'fa': 'فارسی (Persian)',
+                                    'eng': 'English',
+                                    'en': 'English',
+                                    'ara': 'العربية (Arabic)',
+                                    'fra': 'Français (French)',
+                                    'ger': 'Deutsch (German)',
+                                    'spa': 'Español (Spanish)',
+                                    'tur': 'Türkçe (Turkish)',
+                                    'rus': 'Русский (Russian)'
+                                };
+                                const code = (track.language || '').toLowerCase();
+                                finalName = langMap[code] || (track.language ? track.language.toUpperCase() : `Track ${track.index}`);
+                            }
+                            
+                            loadedSubtitles.push({
+                                name: finalName,
+                                vtt: extracted.text,
+                                cues: parsedCues,
+                                isInternal: true,
+                                videoPath: filePath,
+                                streamIndex: track.index
+                            });
+
+                            showToast(`زیرنویس دریافت شد: ${finalName} (${parsedCues.length} جمله)`, 3000);
+                        }
+                    }
+                } catch (err) {
+                    console.error("Extraction Error:", err);
+                    alert("خطا در دریافت زیرنویس خام:\n" + err);
+                } finally {
+                    isExtractingSubtitles = false;
+                    refreshSubtitleSelectors();
+                    
+                    // اگر زیرنویس خارجی از قبل انتخاب شده باشد، به آن دست نزن
+                    const currentPrimarySelected = primarySubSelect.value !== "-1";
+                    if (!currentPrimarySelected) {
+                        // اولویت با تطبیق هوشمند نام ویدیو و زیرنویس‌ها
+                        autoSelectSubtitlesForCurrentVideo();
+                        
+                        // اگر زیرنویس خارجی تطبیق نیافت، اولین زیرنویس داخلی را انتخاب کن
+                        if (primarySubSelect.value === "-1" && loadedSubtitles.length > 0 && isPrimarySubEnabled) {
+                            const firstInternalIdx = loadedSubtitles.findIndex(s => s.isInternal);
+                            if (firstInternalIdx !== -1) {
+                                primarySubSelect.value = String(firstInternalIdx);
+                                primarySubSelect.dispatchEvent(new Event('change'));
+                            }
+                        }
+                    }
+                }
+            };
+
+            // اکسپوز کردن برای دسترسی main.ts
+            window.loadInternalSubtitles = loadInternalSubtitles;
             // ---------- Video management (Fast Start & Unified ID) ----------
             const loadVideo = index => {
                 if (index < 0 || index >= loadedVideos.length) return;
@@ -5831,7 +6182,6 @@ const getWordAtCoords = (x, y) => {
                     srcToPlay = item.url;
                 }
                 
-                // تنظیم سورس
                 video.src = srcToPlay;
 
                 if (previewVideo) {
@@ -5839,10 +6189,7 @@ const getWordAtCoords = (x, y) => {
                     previewVideo.src = srcToPlay;
                 }
 
-                // پخش فوری بدون دستور زائد video.load() که ایجاد تاخیر می‌کرد
                 video.play().catch(e => console.error("Playback failed:", e));
-                
-                // هماهنگ‌سازی بوکمارک‌ها و وضعیت UI
                 loadBookmarksForCurrentVideo();
                 updateBookmarkMarkers();
 
@@ -5854,6 +6201,13 @@ const getWordAtCoords = (x, y) => {
                 
                 updatePlaylistHighlight();
                 updateNavButtons();
+                
+                // 👈 این ۳ خط را اینجا اضافه کنید: 
+                // اگر ویدیو دارای مسیر فیزیکی است، زیرنویس‌های داخلی‌اش را استخراج کن
+                if (item.path && typeof item.path === 'string') {
+                    loadInternalSubtitles(item.path);
+                }
+
                 autoSelectSubtitlesForCurrentVideo();
             };
             const loadOnlineVideo = (url, name) => {
@@ -5871,9 +6225,9 @@ const getWordAtCoords = (x, y) => {
                     secondarySubDisplay.innerHTML = '';
                     populatePlaylistUI();
                     updateNavButtons();
-                    loadedSubtitles = [];
-                    primarySubSelect.innerHTML = '<option value="-1">OFF</option>';
-                    secondarySubSelect.innerHTML = '<option value="-1">OFF</option>';
+                    // loadedSubtitles = [];
+                    // primarySubSelect.innerHTML = '<option value="-1">OFF</option>';
+                    // secondarySubSelect.innerHTML = '<option value="-1">OFF</option>';
                     primarySubSelect.value = "-1";
                     secondarySubSelect.value = "-1";
                     video.src = url;
@@ -5921,68 +6275,68 @@ const getWordAtCoords = (x, y) => {
             };
 
             // ---------- Subtitles ----------
-            const findCueAtTime = (cues, currentIndex, time) => {
-                if (!cues || cues.length === 0) return { index: -1, cue: null };
-                let i = currentIndex;
-                if (i >= 0 && i < cues.length) {
+            // متغیرهای ذخیره متن قبلی برای جلوگیری از لرزش صفحه
+            let lastPrimarySubText = '';
+            let lastSecondarySubText = '';
+
+            // موتور جستجوی بدون باگ که هنگام پرش زمانی یا سکوت فیلم هرگز گیر نمی‌کند
+            const findCueAtTime = (cues, time) => {
+                if (!cues || cues.length === 0) return null;
+                const matched = [];
+                for (let i = 0; i < cues.length; i++) {
                     const c = cues[i];
-                    if (time >= c.start && time <= c.end) return { index: i, cue: c };
-                    if (time > c.end) {
-                        while (i + 1 < cues.length && time >= cues[i + 1].start) {
-                            i++;
-                            if (time <= cues[i].end) return { index: i, cue: cues[i] };
-                        }
-                        return { index: -1, cue: null };
+                    if (time >= c.start && time <= c.end) {
+                        matched.push(c.text);
                     }
-                    if (time < c.start) {
-                        while (i - 1 >= 0 && time <= cues[i - 1].end) {
-                            i--;
-                            if (time >= cues[i].start) return { index: i, cue: cues[i] };
-                        }
-                        return { index: -1, cue: null };
-                    }
+                    if (c.start > time + 4) break; // بهینه‌سازی سرعت
                 }
-                let low = 0, high = cues.length - 1, found = -1;
-                while (low <= high) {
-                    const mid = (low + high) >> 1, cue = cues[mid];
-                    if (time < cue.start) high = mid - 1;
-                    else if (time > cue.end) low = mid + 1;
-                    else { found = mid; break; }
-                }
-                return (found !== -1) ? { index: found, cue: cues[found] } : { index: -1, cue: null };
+                return matched.length > 0 ? matched.join('<br>') : null;
             };
+
+            const updateSubtitles = (currentTime) => {
+                if (isPrimarySubEnabled) {
+                    const text = findCueAtTime(activePrimaryCues, currentTime);
+                    if (text !== lastPrimarySubText) {
+                        lastPrimarySubText = text;
+                        // 👈 بررسی جهت فعلی برای مهار علائم
+                        const isRtl = primarySubDisplay.style.direction === 'rtl';
+                        primarySubDisplay.innerHTML = text ? `<span class="sub-line">${wrapWordsInCapsules(text, isRtl)}</span>` : '';
+                    }
+                } else if (lastPrimarySubText !== '') {
+                    primarySubDisplay.innerHTML = '';
+                    lastPrimarySubText = '';
+                }
+
+                if (isSecondarySubEnabled) {
+                    const text2 = findCueAtTime(activeSecondaryCues, currentTime);
+                    if (text2 !== lastSecondarySubText) {
+                        lastSecondarySubText = text2;
+                        const isRtl2 = secondarySubDisplay.style.direction === 'rtl';
+                        secondarySubDisplay.innerHTML = text2 ? `<span class="sub-line">${wrapWordsInCapsules(text2, isRtl2)}</span>` : '';
+                    }
+                } else if (lastSecondarySubText !== '') {
+                    secondarySubDisplay.innerHTML = '';
+                    lastSecondarySubText = '';
+                }
+            };
+
             // تابع هوشمند تبدیل متن به کلمات کپسوله‌شده با حفظ تگ‌های HTML و فاصله‌ها
-            const wrapWordsInCapsules = (text) => {
+            const wrapWordsInCapsules = (text, isRtl = false) => {
                 if (!text) return '';
-                // تشخیص و حفظ تگ‌های HTML و قرار دادن کلمات درون تگ span
-                return text.replace(/(<[^>]+>)|([^\s<>]+)/g, (match, tag, word) => {
+                
+                // کپسوله‌سازی با span استاندارد و حفظ جهت والد
+                const wrapped = text.replace(/(<[^>]+>)|([^\s<>]+)/g, (match, tag, word) => {
                     if (tag) return tag;
                     return `<span class="sub-word">${word}</span>`;
                 });
-            };
-            const updateSubtitles = currentTime => {
-                if (isPrimarySubEnabled) {
-                    const { index: pIndex, cue: pCue } = findCueAtTime(activePrimaryCues, currentPrimaryCueIndex, currentTime);
-                    if (pIndex !== currentPrimaryCueIndex) {
-                        currentPrimaryCueIndex = pIndex;
-                        primarySubDisplay.innerHTML = pCue ? `<span class="sub-line">${wrapWordsInCapsules(pCue.text)}</span>` : '';
-                    }
-                } else if (primarySubDisplay.innerHTML !== '') {
-                    primarySubDisplay.innerHTML = '';
-                    currentPrimaryCueIndex = -1;
+
+                // اگر جهت راست‌به‌چپ (فارسی) است، تزریق کاراکتر نامرئی \u200F مانع از پرش علائم نگارشی می‌شود
+                if (isRtl) {
+                    return `\u200F${wrapped}\u200F`;
                 }
-                
-                if (isSecondarySubEnabled) {
-                    const { index: sIndex, cue: sCue } = findCueAtTime(activeSecondaryCues, currentSecondaryCueIndex, currentTime);
-                    if (sIndex !== currentSecondaryCueIndex) {
-                        currentSecondaryCueIndex = sIndex;
-                        secondarySubDisplay.innerHTML = sCue ? `<span class="sub-line">${wrapWordsInCapsules(sCue.text)}</span>` : '';
-                    }
-                } else if (secondarySubDisplay.innerHTML !== '') {
-                    secondarySubDisplay.innerHTML = '';
-                    currentSecondaryCueIndex = -1;
-                }
+                return wrapped;
             };
+            
             const handleSubtitleClick = async (e, displayEl) => {
                 e.stopPropagation();
 
@@ -6061,79 +6415,210 @@ const getWordAtCoords = (x, y) => {
                 }
             };
             const refreshSubtitleSelectors = () => {
-                const storedPrimaryName = primarySubSelect.value !== "-1" ? (loadedSubtitles[primarySubSelect.value]?.name || null) : null;
-                const storedSecondaryName = secondarySubSelect.value !== "-1" ? (loadedSubtitles[secondarySubSelect.value]?.name || null) : null;
-                const opts = loadedSubtitles.map((s, i) => `<option value="${i}">${s.name}</option>`).join('');
-                primarySubSelect.innerHTML = secondarySubSelect.innerHTML = `<option value="-1">OFF</option>${opts}`;
-                if (storedPrimaryName) {
-                    const newIdx = loadedSubtitles.findIndex(s => s.name === storedPrimaryName);
-                    primarySubSelect.value = newIdx !== -1 ? newIdx : "-1";
-                } else primarySubSelect.value = "-1";
-                primarySubSelect.dispatchEvent(new Event('change'));
-                if (storedSecondaryName) {
-                    const newIdx = loadedSubtitles.findIndex(s => s.name === storedSecondaryName);
-                    secondarySubSelect.value = newIdx !== -1 ? newIdx : "-1";
-                } else secondarySubSelect.value = "-1";
-                secondarySubSelect.dispatchEvent(new Event('change'));
-                updateSubtitles(video.currentTime);
+                const prevPrimaryVal = primarySubSelect.value;
+                const prevSecondaryVal = secondarySubSelect.value;
+
+                let optionsHtml = '<option value="-1">OFF</option>';
+                loadedSubtitles.forEach((s, i) => {
+                    const badge = s.isInternal ? ' [Internal]' : ' [Ext]';
+                    optionsHtml += `<option value="${i}">${s.name}${badge}</option>`;
+                });
+
+                primarySubSelect.innerHTML = optionsHtml;
+                secondarySubSelect.innerHTML = optionsHtml;
+
+                // حفظ انتخاب قبلی در صورت معتبر بودن ایندکس
+                if (prevPrimaryVal !== "-1" && loadedSubtitles[prevPrimaryVal]) {
+                    primarySubSelect.value = prevPrimaryVal;
+                } else {
+                    primarySubSelect.value = "-1";
+                }
+
+                if (prevSecondaryVal !== "-1" && loadedSubtitles[prevSecondaryVal]) {
+                    secondarySubSelect.value = prevSecondaryVal;
+                } else {
+                    secondarySubSelect.value = "-1";
+                }
             };
 
             // ---------- File handling ----------
             const handleFileDrop = async files => {
                 dropZone.classList.remove('dragover');
-                if (files.length === 0) return;
-                const videoFiles = [], subtitleFiles = [];
+                if (!files || files.length === 0) return;
+
+                const videoFiles = [];
+                const subtitleFiles = [];
+
                 Array.from(files).forEach(file => {
-                    if (file.type.startsWith('video/')) videoFiles.push(file);
-                    else if (/\.(srt|vtt|ass)$/i.test(file.name)) subtitleFiles.push(file);
+                    const name = file.name || (typeof file === 'string' ? file : '');
+                    if (file.type?.startsWith('video/') || /\.(mp4|mkv|avi|mov|webm|flv|ts)$/i.test(name)) {
+                        videoFiles.push(file);
+                    } else if (/\.(srt|vtt|ass)$/i.test(name)) {
+                        subtitleFiles.push(file);
+                    }
                 });
 
+                // ۱. پردازش ویدیوها
                 if (videoFiles.length > 0) {
-                    loadedVideos = [...loadedVideos, ...videoFiles].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+                    loadedVideos = [...loadedVideos, ...videoFiles];
                     dropZone.classList.add('hidden');
                     onlineLinkContainer.classList.add('hidden');
                     populatePlaylistUI();
+                    if (currentVideoIndex === -1) loadVideo(0);
                 }
-                if (subtitleFiles.length > 0) {
-                    try {
-                        const filesData = await Promise.all(subtitleFiles.map(async file => ({
-                            name: file.name,
-                            text: await file.text()
-                        })));
 
-                        const newSubtitles = await parseSubtitlesInWorker(filesData);
-                        loadedSubtitles.push(...newSubtitles);
-                        refreshSubtitleSelectors();
-                    } catch (err) {
-                        console.error("Worker Error:", err);
-                        showToast('Error in processing subtitle.');
+                // ۲. پردازش مستقیم و مطمئن زیرنویس‌ها بدون نیاز به ورکر ناپایدار
+                if (subtitleFiles.length > 0) {
+                    for (const file of subtitleFiles) {
+                        try {
+                            let textContent = '';
+                            let fileName = '';
+
+                            if (typeof file === 'string') {
+                                // حالت تائوری (مسیر فایل)
+                                fileName = file.split(/[\\/]/).pop();
+                                textContent = await window.__TAURI__.core.invoke('read_text_file', { filePath: file });
+                            } else if (file.text) {
+                                // حالت مرورگر وب استاندارد
+                                fileName = file.name;
+                                textContent = await file.text();
+                            }
+
+                            if (textContent) {
+                                const ext = fileName.split('.').pop().toLowerCase();
+                                const cues = parseRawSubtitle(textContent, ext);
+
+                                loadedSubtitles.push({
+                                    name: fileName,
+                                    vtt: textContent,
+                                    cues: cues,
+                                    isInternal: false
+                                });
+                                showToast(`زیرنویس اضافه شد: ${fileName}`);
+                            }
+                        } catch (err) {
+                            console.error("خطا در پردازش زیرنویس:", err);
+                        }
+                    }
+
+                    // بروزرسانی آنی لیست
+                    refreshSubtitleSelectors();
+
+                    // انتخاب مستقیم و فعال‌سازی آخرین زیرنویس اضافه شده
+                    if (loadedSubtitles.length > 0 && isPrimarySubEnabled) {
+                        const targetIdx = loadedSubtitles.length - 1;
+                        primarySubSelect.value = String(targetIdx);
+                        primarySubSelect.dispatchEvent(new Event('change'));
                     }
                 }
 
-                if (currentVideoIndex === -1 && loadedVideos.length > 0) loadVideo(0);
                 updateNavButtons();
             };
+            const pinIconSVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.1 16.3l-2.8-2.8V6.5L20.8 4V2H3.2v2l2.5 2.5v7l-2.8 2.8v2h7.6v6l1.5 1.5 1.5-1.5v-6h7.6v-2z"/></svg>`;
+            const markIconSVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+            const dragIconSVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M4 15h16v-2H4v2zm0 4h16v-2H4v2zm0-8h16V9H4v2zm0-6v2h16V5H4z"/></svg>`;
+
+            let dragStartIndex = -1;
+
             const populatePlaylistUI = () => {
                 playlistPanel.innerHTML = '';
+                
                 loadedVideos.forEach((file, index) => {
                     const item = document.createElement('div');
-                    item.className = 'playlist-item';
-                    item.textContent = file.name;
-                    item.dataset.index = index;
-                    item.addEventListener('click', () => loadVideo(index));
-                    const name = file.name.toLowerCase();
+                    item.className = 'playlist-item' + (file.marked ? ' marked' : '');
+                    if (index === currentVideoIndex) item.classList.add('active');
+                    
                     const hasPersianChars = /[\u0600-\u06FF]/.test(file.name);
-                    const hasPersianSuffix = /_fa\.|\.fa\./.test(name);
-                    item.style.direction = (hasPersianChars || hasPersianSuffix) ? 'rtl' : 'ltr';
+                    item.style.direction = hasPersianChars ? 'rtl' : 'ltr';
+                    
+                    item.innerHTML = `
+                        <div class="item-header-bar">
+                            <span class="drag-handle" title="Drag to reorder">${dragIconSVG}</span>
+                            <span class="item-title-text">${file.name}</span>
+                            <div class="action-icon-group">
+                                <div class="action-icon-btn ${file.pinned ? 'active-pin' : ''}" data-action="pin" title="Pin to top">${pinIconSVG}</div>
+                                <div class="action-icon-btn ${file.marked ? 'active-mark' : ''}" data-action="mark" title="Mark">${markIconSVG}</div>
+                                <div class="action-icon-btn delete-btn" data-action="delete" title="Remove">${trashSingleIconSVG}</div>
+                            </div>
+                        </div>
+                    `;
+
+                    // قابلیت کشیدن و رها کردن آزادانه
+                    item.draggable = true;
+                    item.addEventListener('dragstart', (e) => {
+                        dragStartIndex = index;
+                        item.classList.add('dragging');
+                        e.dataTransfer.effectAllowed = 'move';
+                    });
+                    item.addEventListener('dragend', () => item.classList.remove('dragging'));
+                    item.addEventListener('dragover', (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; });
+                    
+                    item.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        const dropIndex = index;
+                        if (dragStartIndex !== -1 && dragStartIndex !== dropIndex) {
+                            // جابه‌جایی فیزیکی آیتم در آرایه
+                            const playingVideo = currentVideoIndex !== -1 ? loadedVideos[currentVideoIndex] : null;
+                            const draggedItem = loadedVideos.splice(dragStartIndex, 1)[0];
+                            loadedVideos.splice(dropIndex, 0, draggedItem);
+                            if (playingVideo) currentVideoIndex = loadedVideos.indexOf(playingVideo);
+                            populatePlaylistUI();
+                            updateNavButtons();
+                        }
+                    });
+
+                    item.addEventListener('click', (e) => {
+                        const actionBtn = e.target.closest('.action-icon-btn');
+                        if (actionBtn) {
+                            e.stopPropagation();
+                            const action = actionBtn.dataset.action;
+                            
+                            if (action === 'delete') {
+                                loadedVideos.splice(index, 1);
+                                if (currentVideoIndex === index) {
+                                    video.pause();
+                                    video.removeAttribute('src');
+                                    currentVideoIndex = -1;
+                                } else if (currentVideoIndex > index) {
+                                    currentVideoIndex--;
+                                }
+                                populatePlaylistUI();
+                                updateNavButtons();
+                            } else if (action === 'pin') {
+                                // 👈 به جای سورت کردن کل آرایه، آیتم پین شده را مستقیماً به بالا منتقل می‌کنیم
+                                const isPinnedNow = !file.pinned;
+                                file.pinned = isPinnedNow;
+                                const playingVideo = loadedVideos[currentVideoIndex];
+                                loadedVideos.splice(index, 1);
+                                
+                                let insertPos = 0;
+                                while (insertPos < loadedVideos.length && loadedVideos[insertPos].pinned) {
+                                    insertPos++;
+                                }
+                                loadedVideos.splice(insertPos, 0, file);
+                                
+                                if (playingVideo) currentVideoIndex = loadedVideos.indexOf(playingVideo);
+                                populatePlaylistUI();
+                            } else if (action === 'mark') {
+                                file.marked = !file.marked;
+                                populatePlaylistUI();
+                            }
+                        } else {
+                            loadVideo(index);
+                        }
+                    });
+                    
                     playlistPanel.appendChild(item);
                 });
+                
                 const addBtn = document.createElement('div');
                 addBtn.className = 'playlist-item add-file-btn';
                 addBtn.innerHTML = 'Add Videos+';
                 addBtn.style.direction = 'ltr';
-                addBtn.onclick = () => localFileInput.click();
+                addBtn.onclick = () => selectFilesBtn.click();
                 playlistPanel.appendChild(addBtn);
             };
+
             const populateHistoryUI = () => {
                 historyPanel.innerHTML = '';
                 const header = document.createElement('div');
@@ -6313,23 +6798,43 @@ const getWordAtCoords = (x, y) => {
                 const hasBlack = el.classList.contains('has-bg-black'),
                     hasWhite = el.classList.contains('has-bg-white'),
                     hasBlue = el.classList.contains('has-bg-blue'),
-                    hasSolid = el.classList.contains('has-bg-solid');
+                    hasSolid = el.classList.contains('has-bg-solid'),
+                    hasGlass = el.classList.contains('has-bg-glass'); // 👈 اضافه شد
+
                 for (let i = 0; i < lines.length; i++) {
                     const line = lines[i], ly = startY + (i * lineHeight) + (lineHeight / 2);
                     const metrics = ctx.measureText(line), w = metrics.width;
-                    if (hasBlack || hasWhite || hasBlue || hasSolid) {
+                    
+                    // 👈 حالا حالت شیشه‌ای هم کادر رسم می‌کند
+                    if (hasBlack || hasWhite || hasBlue || hasSolid || hasGlass) {
                         const bx = cx - (w / 2) - padX, by = ly - (fontSize / 2) - padY;
                         let bgColor;
+                        let borderColor = null;
+
                         if (hasBlack) bgColor = 'rgba(0,0,0,0.7)';
                         else if (hasWhite) bgColor = 'rgba(255,255,255,0.85)';
                         else if (hasBlue) bgColor = 'rgba(33, 150, 243, 0.75)';
-                        else bgColor = 'rgba(0,0,0,1)';
+                        else if (hasSolid) bgColor = 'rgba(0,0,0,1)';
+                        else if (hasGlass) {
+                            // شبیه‌سازی دقیق شیشه مات در اسکرین‌شات
+                            bgColor = 'rgba(255, 255, 255, 0.18)';
+                            borderColor = 'rgba(255, 255, 255, 0.35)';
+                        }
+
                         ctx.shadowColor = 'rgba(0,0,0,0.35)';
                         ctx.shadowBlur = 14;
                         ctx.shadowOffsetY = 6;
                         ctx.fillStyle = bgColor;
                         roundedRectPath(ctx, bx, by, w + (padX * 2), fontSize + (padY * 2), radius);
                         ctx.fill();
+
+                        // رسم حاشیه درخشان برای حالت شیشه‌ای
+                        if (borderColor) {
+                            ctx.lineWidth = 1 / displayScale;
+                            ctx.strokeStyle = borderColor;
+                            ctx.stroke();
+                        }
+
                         ctx.shadowColor = 'rgba(0,0,0,0.55)';
                         ctx.shadowBlur = 10;
                         ctx.shadowOffsetY = 2;
@@ -7226,6 +7731,9 @@ const getWordAtCoords = (x, y) => {
             // ---------- Event bindings ----------
             // Video events
             video.addEventListener('play', () => {
+                dropZone.classList.add('hidden');
+                onlineLinkContainer.classList.add('hidden');
+
                 playPauseBtn.innerHTML = pauseIconSVG;
                 startControlsHideTimer();
                 clearInterval(timeUpdateInterval);
@@ -7326,28 +7834,105 @@ fullscreenBtn.addEventListener('click', () => {
 });
             settingsBtn.addEventListener('click', e => { e.stopPropagation(); settingsPanel.style.display = settingsPanel.style.display === 'block' ? 'none' : 'block'; });
             screenshotBtn.addEventListener('click', takeSmartScreenshot);
-            selectFilesBtn.addEventListener('click', () => localFileInput.click());
+            selectFilesBtn.onclick = async () => {
+                if (window.__TAURI__ && window.__TAURI__.dialog) {
+                    try {
+                        const selected = await window.__TAURI__.dialog.open({
+                            multiple: true,
+                            filters: [
+                                { name: 'Media & Subtitles', extensions: ['mp4', 'mkv', 'avi', 'mov', 'webm', 'ts', 'flv', 'srt', 'vtt', 'ass'] },
+                                { name: 'Subtitles', extensions: ['srt', 'vtt', 'ass'] },
+                                { name: 'Videos', extensions: ['mp4', 'mkv', 'avi', 'mov', 'webm', 'ts', 'flv'] }
+                            ]
+                        });
+                        if (selected) {
+                            const paths = Array.isArray(selected) ? selected : [selected];
+                            const videoExts = ['.mp4', '.mkv', '.avi', '.mov', '.webm', '.ts', '.flv'];
+                            const subExts = ['.srt', '.vtt', '.ass'];
+
+                            const videos = paths.filter(p => videoExts.some(ext => p.toLowerCase().endsWith(ext)));
+                            const subs = paths.filter(p => subExts.some(ext => p.toLowerCase().endsWith(ext)));
+
+                            // 👈 بررسی اینکه آیا ویدیویی از قبل در حال پخش است
+                            let isPlayingAnything = currentVideoIndex !== -1;
+
+                            videos.forEach((v, idx) => {
+                                // فقط اولین ویدیوی انتخاب شده (آن هم اگر چیزی پخش نمی‌شود) اتوپلی شود
+                                const shouldPlay = !isPlayingAnything && idx === 0;
+                                if (window.handleOpenFilePath) window.handleOpenFilePath(v, shouldPlay);
+                            });
+
+                            if (subs.length > 0 && window.loadExternalSubtitlesFromPaths) {
+                                await window.loadExternalSubtitlesFromPaths(subs);
+                            }
+                        }
+                    } catch (err) {
+                        console.error("Error opening dialog:", err);
+                        localFileInput.click();
+                    }
+                } else {
+                    localFileInput.click();
+                }
+            };
             localFileInput.addEventListener('change', (e) => handleFileDrop(e.target.files));
-            addSubtitleBtn.addEventListener('click', () => subtitleFileInput.click());
+
+            // دکمه Add در پنل تنظیمات زیرنویس
+            addSubtitleBtn.onclick = async () => {
+                if (window.__TAURI__ && window.__TAURI__.dialog) {
+                    try {
+                        const selected = await window.__TAURI__.dialog.open({
+                            multiple: true,
+                            filters: [{ name: 'فایل‌های زیرنویس', extensions: ['srt', 'vtt', 'ass'] }]
+                        });
+                        if (selected) {
+                            const paths = Array.isArray(selected) ? selected : [selected];
+                            if (window.loadExternalSubtitlesFromPaths) {
+                                await window.loadExternalSubtitlesFromPaths(paths);
+                            }
+                        }
+                    } catch (err) {
+                        console.error("Error opening subtitle dialog:", err);
+                        subtitleFileInput.click();
+                    }
+                } else {
+                    subtitleFileInput.click();
+                }
+            };
             subtitleFileInput.addEventListener('change', async (e) => {
-                const files = Array.from(e.target.files).filter(f => !loadedSubtitles.some(s => s.name === f.name));
+                const files = Array.from(e.target.files);
                 if (files.length === 0) { e.target.value = null; return; }
 
-                try {
-                    const filesData = await Promise.all(files.map(async f => ({
-                        name: f.name,
-                        text: await f.text()
-                    })));
+                for (let file of files) {
+                    try {
+                        const content = await file.text();
+                        const format = file.name.split('.').pop().toLowerCase();
+                        const cues = parseRawSubtitle(content, format);
 
-                    const newSubtitles = await parseSubtitlesInWorker(filesData);
-                    loadedSubtitles.push(...newSubtitles);
-                    refreshSubtitleSelectors();
-                } catch (err) {
-                    console.error("Worker Error:", err);
-                    showToast('Error in processing subtitle.');
+                        if (!loadedSubtitles.some(s => s.name === file.name)) {
+                            loadedSubtitles.push({
+                                name: file.name,
+                                vtt: content,
+                                cues: cues,
+                                isInternal: false,
+                                videoPath: 'local'
+                            });
+                            showToast(`زیرنویس اضافه شد: ${file.name}`, 3000);
+                        }
+                    } catch (err) {
+                        console.error(err);
+                    }
+                }
+                
+                refreshSubtitleSelectors();
+                
+                if (loadedSubtitles.length > 0 && isPrimarySubEnabled) {
+                    const lastIdx = loadedSubtitles.length - 1;
+                    primarySubSelect.value = String(lastIdx);
+                    primarySubSelect.dispatchEvent(new Event('change'));
                 }
                 e.target.value = null;
             });
+
             playOnlineLinkBtn.addEventListener('click', () => {
                 const videoUrl = onlineLinkInput.value.trim();
                 if (videoUrl) loadOnlineVideo(videoUrl);
@@ -7363,11 +7948,13 @@ fullscreenBtn.addEventListener('click', () => {
                 const idx = parseInt(e.target.value, 10);
                 activePrimaryCues = loadedSubtitles[idx]?.cues || [];
                 currentPrimaryCueIndex = -1;
+                updateSubtitles(video.currentTime);
             });
             secondarySubSelect.addEventListener('change', e => {
                 const idx = parseInt(e.target.value, 10);
                 activeSecondaryCues = loadedSubtitles[idx]?.cues || [];
                 currentSecondaryCueIndex = -1;
+                updateSubtitles(video.currentTime);
             });
             secondarySubToggle.addEventListener('change', e => {
                 isSecondarySubEnabled = e.target.checked;
@@ -7752,6 +8339,12 @@ fullscreenBtn.addEventListener('click', () => {
                         disableCropMode();
                         return;
                     }
+                    // 👈 رفع مشکل: بسته شدن پنل اسکرین‌شات با کلید Esc
+                    if (screenshotModal.classList.contains('visible')) {
+                        e.preventDefault();
+                        closeScreenshotModal();
+                        return;
+                    }
                 }
 
                 if (e.code === 'Enter' && screenshotModal.classList.contains('visible')) {
@@ -7765,6 +8358,18 @@ fullscreenBtn.addEventListener('click', () => {
 
                 const keyCodeLower = e.code.toLowerCase();
                 pressedKeys.add(keyCodeLower);
+
+                // 👈 اضافه شدن NumpadAdd و NumpadSubtract برای زیرنویس
+                if (e.code === 'NumpadAdd') {
+                    e.preventDefault();
+                    adjustFontSize(e.shiftKey ? secondaryFontsizeSlider : primaryFontsizeSlider, true);
+                    return;
+                }
+                if (e.code === 'NumpadSubtract') {
+                    e.preventDefault();
+                    adjustFontSize(e.shiftKey ? secondaryFontsizeSlider : primaryFontsizeSlider, false);
+                    return;
+                }
 
                 const numpadKeys = ['Numpad8', 'Numpad2', 'Numpad4', 'Numpad6', 'Numpad5', 'Numpad1', 'Numpad9'];
                 if (numpadKeys.includes(e.code)) {
@@ -8296,12 +8901,46 @@ fullscreenBtn.addEventListener('click', () => {
                 showToast(`Opening: ${fileName}`, 3000);
             };
 
+            // تابع پردازش زیرنویس‌های خارجی که درگ شده‌اند
+            window.loadExternalSubtitlesFromPaths = async function(filePaths) {
+                if (!filePaths || filePaths.length === 0) return;
+
+                for (const filePath of filePaths) {
+                    try {
+                        const content = await window.__TAURI__.core.invoke('read_text_file', { filePath: filePath });
+                        const fileName = filePath.split(/[\\/]/).pop() || 'External Subtitle';
+                        const format = filePath.split('.').pop().toLowerCase();
+                        const cues = parseRawSubtitle(content, format);
+
+                        if (!loadedSubtitles.some(s => s.videoPath === filePath && s.name === fileName)) {
+                            loadedSubtitles.push({
+                                name: fileName,
+                                vtt: content,
+                                cues: cues,
+                                isInternal: false,
+                                videoPath: filePath
+                            });
+                            showToast(`زیرنویس اضافه شد: ${fileName}`, 2500);
+                        }
+                    } catch (err) {
+                        console.error("خطا در بارگذاری زیرنویس خارجی:", err);
+                    }
+                }
+
+                refreshSubtitleSelectors();
+                autoSelectSubtitlesForCurrentVideo();
+            };
+
+
+
             // گوش دادن به ایونت‌های ارسالی از Rust
             if (window.__TAURI__ && window.__TAURI__.event) {
                 window.__TAURI__.event.listen('open-video-file', (event) => {
                     const filePath = event.payload;
                     if (filePath && typeof filePath === 'string') {
-                        playNativeFilePath(filePath);
+                        if (window.playLocalPath) {
+                            window.playLocalPath(filePath);
+                        }
                     }
                 });
             }
