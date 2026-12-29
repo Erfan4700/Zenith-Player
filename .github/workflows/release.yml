@@ -1,0 +1,57 @@
+name: Build & Release Zenith Player
+
+on:
+  workflow_dispatch: # امکان اجرای دستی از تب Actions در گیتهاب
+  push:
+    tags:
+      - 'v*' # با push کردن تگ مثل v2.5.2 خودکار بیلد می‌گیرد
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: 'npm'
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      # اگر فایل‌های ffmpeg/ffprobe را داخل مخزن آپلود نکرده‌اید (مثلاً چون بالای ۱۰۰ مگ هستند)
+      # این مرحله را از کامنت خارج کنید تا روی سرور دانلود شوند:
+      # - name: Download ffmpeg and ffprobe sidecars
+      #   shell: pwsh
+      #   run: |
+      #     New-Item -ItemType Directory -Force -Path "src-tauri/bin" | Out-Null
+      #     Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile "ffmpeg.zip"
+      #     Expand-Archive -Path "ffmpeg.zip" -DestinationPath "ffmpeg_tmp" -Force
+      #     $binDir = (Get-ChildItem -Path "ffmpeg_tmp" -Recurse -Filter "ffmpeg.exe" | Select-Object -First 1).DirectoryName
+      #     Copy-Item "$binDir/ffmpeg.exe" "src-tauri/bin/ffmpeg-x86_64-pc-windows-msvc.exe" -Force
+      #     Copy-Item "$binDir/ffprobe.exe" "src-tauri/bin/ffprobe-x86_64-pc-windows-msvc.exe" -Force
+
+      - name: Build Tauri app
+        uses: tauri-apps/tauri-action@action-v1.0.1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: 'Zenith Player v__VERSION__'
+          releaseBody: 'Automated build from GitHub Actions.'
+          releaseDraft: true
+          prerelease: false

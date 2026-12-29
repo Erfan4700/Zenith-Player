@@ -4263,6 +4263,263 @@ body.light-theme #pin-button:hover {
     border-color: rgba(0, 0, 0, 0.3) !important;
     box-shadow: 0 0 15px rgba(0, 0, 0, 0.08);
 }
+
+
+
+/* ==========================================================================
+   Low-Spec / Simple Mode (No Blur, No Glow, Flat Rendering)
+   ========================================================================== */
+body.low-spec-mode {
+    --glass-surface: #14161f;
+    --glass-surface-hover: #1e212e;
+    --glass-blur: none;
+    --glass-border: #32384c;
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+}
+
+body.low-spec-mode.light-theme {
+    --glass-surface: #ffffff;
+    --glass-surface-hover: #f1f5f9;
+    --glass-blur: none;
+    --glass-border: #cbd5e1;
+}
+
+/* حذف کامل بلور، انیمیشن، ترنزیشن و will-change برای کمترین فشار روی GPU/CPU */
+body.low-spec-mode *,
+body.low-spec-mode *::before,
+body.low-spec-mode *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    animation: none !important;
+    transition: none !important;
+    will-change: auto !important;
+}
+
+/* حذف فیلتر سایه‌ی SVGها (بدون دست زدن به فیلتر Luma/Invert خودِ تگ video) */
+body.low-spec-mode svg {
+    filter: none !important;
+}
+
+/* حذف دایره‌های نورانی پس‌زمینه و perspective سنگین */
+body.low-spec-mode .ambient-orb {
+    display: none !important;
+}
+body.low-spec-mode .player-container {
+    perspective: none !important;
+}
+
+/* ساده‌سازی پنل‌ها، کادرها و نوار کنترل با رنگ تخت و بردر ۱ پیکسلی */
+body.low-spec-mode #online-link-container,
+body.low-spec-mode #global-settings-panel,
+body.low-spec-mode #settings-panel,
+body.low-spec-mode #playlist-panel,
+body.low-spec-mode #history-panel,
+body.low-spec-mode #bookmark-panel,
+body.low-spec-mode .controls,
+body.low-spec-mode #resume-playback-toast,
+body.low-spec-mode #app-toast,
+body.low-spec-mode .modal-card,
+body.low-spec-mode .floating-dialog,
+body.low-spec-mode .thumbnail-preview,
+body.low-spec-mode .bookmark-tooltip {
+    background: var(--glass-surface) !important;
+    border: 1px solid var(--glass-border) !important;
+    box-shadow: none !important;
+}
+
+body.low-spec-mode .controls:hover {
+    background: var(--glass-surface-hover) !important;
+    box-shadow: none !important;
+}
+
+body.low-spec-mode .windows-titlebar:hover {
+    background: #14161f !important;
+    border-bottom: 1px solid #32384c !important;
+}
+body.low-spec-mode.light-theme .windows-titlebar:hover {
+    background: #f1f5f9 !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+}
+
+body.low-spec-mode .modal-backdrop {
+    background: rgba(0, 0, 0, 0.85) !important;
+}
+
+/* ساده‌سازی تمام دکمه‌های سه‌بعدی و گرادیان‌ها به رنگ ثابت و بدون درخشش */
+body.low-spec-mode .control-button,
+body.low-spec-mode #settings-btn,
+body.low-spec-mode #screenshot-btn,
+body.low-spec-mode #fullscreen-btn,
+body.low-spec-mode #pip-btn,
+body.low-spec-mode #playlist-btn,
+body.low-spec-mode #next-btn,
+body.low-spec-mode #prev-btn,
+body.low-spec-mode #history-btn,
+body.low-spec-mode #select-files-btn,
+body.low-spec-mode #global-settings-btn,
+body.low-spec-mode #mute-btn,
+body.low-spec-mode #bookmark-btn,
+body.low-spec-mode #add-subtitle-btn,
+body.low-spec-mode .volume-container,
+body.low-spec-mode .playlist-item,
+body.low-spec-mode .add-file-btn,
+body.low-spec-mode .add-bookmark-btn,
+body.low-spec-mode .history-item,
+body.low-spec-mode .bookmark-item,
+body.low-spec-mode #download-screenshot-btn,
+body.low-spec-mode #copy-screenshot-btn,
+body.low-spec-mode #crop-screenshot-btn,
+body.low-spec-mode #draw-screenshot-btn,
+body.low-spec-mode #apply-crop-btn,
+body.low-spec-mode #reset-crop-btn,
+body.low-spec-mode #cancel-crop-btn,
+body.low-spec-mode #apply-draw-btn,
+body.low-spec-mode #cancel-draw-btn {
+    background: #1d212e !important;
+    border: 1px solid #353b50 !important;
+    box-shadow: none !important;
+}
+
+body.low-spec-mode.light-theme .control-button,
+body.low-spec-mode.light-theme #settings-btn,
+body.low-spec-mode.light-theme #screenshot-btn,
+body.low-spec-mode.light-theme #fullscreen-btn,
+body.low-spec-mode.light-theme #pip-btn,
+body.low-spec-mode.light-theme #playlist-btn,
+body.low-spec-mode.light-theme #next-btn,
+body.low-spec-mode.light-theme #prev-btn,
+body.low-spec-mode.light-theme #history-btn,
+body.low-spec-mode.light-theme #select-files-btn,
+body.low-spec-mode.light-theme #global-settings-btn,
+body.low-spec-mode.light-theme #mute-btn,
+body.low-spec-mode.light-theme #bookmark-btn,
+body.low-spec-mode.light-theme #add-subtitle-btn,
+body.low-spec-mode.light-theme .volume-container,
+body.low-spec-mode.light-theme .playlist-item,
+body.low-spec-mode.light-theme .add-file-btn,
+body.low-spec-mode.light-theme .add-bookmark-btn,
+body.low-spec-mode.light-theme .history-item,
+body.low-spec-mode.light-theme .bookmark-item {
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    color: #0f1729 !important;
+}
+
+body.low-spec-mode #play-pause-btn,
+body.low-spec-mode #play-online-link-btn {
+    background: #163246 !important;
+    border: 2px solid #38bdf8 !important;
+    box-shadow: none !important;
+}
+body.low-spec-mode.light-theme #play-pause-btn,
+body.low-spec-mode.light-theme #play-online-link-btn {
+    background: #dbeafe !important;
+    border: 2px solid #2563eb !important;
+    color: #0f1729 !important;
+}
+
+/* جلوگیری از تغییر سایز/جهش در hover */
+body.low-spec-mode .control-button:hover,
+body.low-spec-mode #play-pause-btn:hover,
+body.low-spec-mode #play-online-link-btn:hover,
+body.low-spec-mode #history-btn:hover,
+body.low-spec-mode #select-files-btn:hover,
+body.low-spec-mode #global-settings-btn:hover,
+body.low-spec-mode .playlist-item:hover,
+body.low-spec-mode .history-item:hover,
+body.low-spec-mode .volume-container:hover,
+body.low-spec-mode .sub-word:hover,
+body.low-spec-mode .subtitle-display span:hover,
+body.low-spec-mode .control-button:hover svg {
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+body.low-spec-mode .control-button:hover,
+body.low-spec-mode #settings-btn:hover,
+body.low-spec-mode #screenshot-btn:hover,
+body.low-spec-mode #fullscreen-btn:hover,
+body.low-spec-mode #pip-btn:hover,
+body.low-spec-mode #playlist-btn:hover,
+body.low-spec-mode #next-btn:hover,
+body.low-spec-mode #prev-btn:hover,
+body.low-spec-mode #history-btn:hover,
+body.low-spec-mode #select-files-btn:hover,
+body.low-spec-mode #global-settings-btn:hover,
+body.low-spec-mode #mute-btn:hover,
+body.low-spec-mode #bookmark-btn:hover {
+    background: #2b3145 !important;
+}
+body.low-spec-mode.light-theme .control-button:hover {
+    background: #e2e8f0 !important;
+}
+
+/* حذف glow از نوار پیشرفت، صدا و تاگل‌ها */
+body.low-spec-mode .progress-filled,
+body.low-spec-mode .progress-filled::after,
+body.low-spec-mode #volume-filled,
+body.low-spec-mode .bookmark-marker,
+body.low-spec-mode input:checked + .slider,
+body.low-spec-mode .slider,
+body.low-spec-mode .control-button::after,
+body.low-spec-mode .subtitle-display,
+body.low-spec-mode .subtitle-display span {
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+body.low-spec-mode .control-button::after {
+    display: none !important;
+}
+
+/* ساده‌سازی پس‌زمینه زیرنویس (حالت شیشه‌ای به تخت تیره تبدیل می‌شود) */
+body.low-spec-mode .subtitle-display.has-bg-glass > span.sub-line {
+    background-color: rgba(0, 0, 0, 0.78) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+body.low-spec-mode .sub-word:hover {
+    background-color: #1e3a5f !important;
+    border-color: #38bdf8 !important;
+}
+
+/* حفظ سایه‌ی کادر سیاه بیرون محدوده‌ی Crop در ابزار برش اسکرین‌شات */
+body.low-spec-mode .crop-box {
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* ساده‌سازی دکمه‌های Confirm / Cancel در دیالوگ بوکمارک */
+body.low-spec-mode .floating-dialog .action-btn.confirm-btn {
+    background: #14532d !important;
+    border: 1px solid #4ade80 !important;
+    box-shadow: none !important;
+}
+body.low-spec-mode .floating-dialog .action-btn.cancel-btn {
+    background: #450a0a !important;
+    border: 1px solid #ef4444 !important;
+    box-shadow: none !important;
+}
+
+/* ساده‌سازی دکمه‌های انتخابی در تنظیمات */
+body.low-spec-mode #invert-colors-selector button,
+body.low-spec-mode .direction-buttons button,
+body.low-spec-mode .theme-switch button {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+body.low-spec-mode #invert-colors-selector button.active,
+body.low-spec-mode .direction-buttons button.active,
+body.low-spec-mode .theme-switch button.active {
+    background: #334155 !important;
+    box-shadow: none !important;
+}
+body.low-spec-mode.light-theme #invert-colors-selector button.active,
+body.low-spec-mode.light-theme .direction-buttons button.active,
+body.low-spec-mode.light-theme .theme-switch button.active {
+    background: #cbd5e1 !important;
+    color: #0f1729 !important;
+}
     </style>
 </head>
 <body>
@@ -4652,6 +4909,13 @@ body.light-theme #pin-button:hover {
                     <span class="slider"></span>
                 </label>
             </div>
+            <div class="settings-row" style="margin-bottom: 0;">
+                <label for="low-spec-toggle">Simple GUI (No Blur):</label>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="low-spec-toggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
         </div>
         <div class="settings-section">
             <div class="settings-row">
@@ -4663,7 +4927,7 @@ body.light-theme #pin-button:hover {
                 <input type="range" id="controls-scale-input" min="0.5" max="1.5" step="0.01" value="1" class="subtitle-slider">
             </div>
         </div>
-        
+
         <div class="settings-section">
             <div class="settings-row">
                 <label>Add Subtitle Button:</label>
@@ -4726,7 +4990,7 @@ body.light-theme #pin-button:hover {
                     Speed Limit:
                 </label>
                 <div style="display:flex; align-items:center; gap:10px; flex:1;">
-                    <input type="range" id="max-speed-slider" class="subtitle-slider" min="2" max="10" step="0.1" value="16" style="flex:1;">
+                    <input type="range" id="max-speed-slider" class="subtitle-slider" min="2" max="10" step="0.1" value="10" style="flex:1;">
                     <span id="max-speed-value" style="min-width:45px; text-align:center; background:rgba(0,0,0,0.2); padding:4px 3px; border-radius:8px;">10.0x</span>
                 </div>
             </div>
@@ -5296,6 +5560,7 @@ const getWordAtCoords = (x, y) => {
             const thumbnailToggle = $('thumbnail-toggle');
             const settingsScaleInput = $('settings-scale-input');
             const hideAddSubtitleToggle = $('hide-add-subtitle-toggle');
+            const lowSpecToggle = $('low-spec-toggle');
             
             
 
@@ -5592,41 +5857,40 @@ const getWordAtCoords = (x, y) => {
             }
 
             function closeDialog(result, instant = false) {
-                if (instant) {
+                const finishClose = (value) => {
                     bookmarkDialog.style.display = 'none';
                     bookmarkDialog.classList.remove('hiding');
-                    
+
                     if (dialogCleanupFn) {
                         dialogCleanupFn();
                         dialogCleanupFn = null;
                     }
-                    
+
                     if (dialogResolver) {
-                        dialogResolver(null);
-                        dialogResolver = null;
-                    }
-                    return;
-                }
-                
-                // انیمیشن خروج
-                bookmarkDialog.classList.add('hiding');
-                
-                const onAnimationEnd = () => {
-                    bookmarkDialog.removeEventListener('transitionend', onAnimationEnd);
-                    bookmarkDialog.style.display = 'none';
-                    bookmarkDialog.classList.remove('hiding');
-                    
-                    if (dialogCleanupFn) {
-                        dialogCleanupFn();
-                        dialogCleanupFn = null;
-                    }
-                    
-                    if (dialogResolver) {
-                        dialogResolver(result);
+                        dialogResolver(value);
                         dialogResolver = null;
                     }
                 };
-                
+
+                if (instant) {
+                    finishClose(null);
+                    return;
+                }
+
+                // در حالت ساده (بدون transition)، رویداد transitionend اجرا نمی‌شود پس فوراً می‌بندیم
+                if (document.body.classList.contains('low-spec-mode')) {
+                    finishClose(result);
+                    return;
+                }
+
+                // انیمیشن خروج در حالت عادی
+                bookmarkDialog.classList.add('hiding');
+
+                const onAnimationEnd = () => {
+                    bookmarkDialog.removeEventListener('transitionend', onAnimationEnd);
+                    finishClose(result);
+                };
+
                 bookmarkDialog.addEventListener('transitionend', onAnimationEnd);
             }
 
@@ -8662,17 +8926,33 @@ fullscreenBtn.addEventListener('click', () => {
                 }
                 controlsScaleInput.value = defaultControlsScale;
                 document.documentElement.style.setProperty('--controls-scale', defaultControlsScale);
-            const showAddSub = stored.showAddSubtitleBtn !== undefined ? stored.showAddSubtitleBtn : true;
+
+                const showAddSub = stored.showAddSubtitleBtn !== undefined ? stored.showAddSubtitleBtn : true;
                 hideAddSubtitleToggle.checked = showAddSub;
                 document.body.classList.toggle('hide-add-subtitle', !showAddSub);
+
+                const lowSpecMode = stored.lowSpecMode === true;
+                if (lowSpecToggle) lowSpecToggle.checked = lowSpecMode;
+                document.body.classList.toggle('low-spec-mode', lowSpecMode);
             }
+
             function saveGlobalSettings() {
                 localStorage.setItem('globalPlayerSettings', JSON.stringify({
                     hoverThumbnailEnabled,
                     settingsDefaultScale: parseFloat(settingsScaleInput.value),
-                    showAddSubtitleBtn: hideAddSubtitleToggle.checked
+                    showAddSubtitleBtn: hideAddSubtitleToggle.checked,
+                    lowSpecMode: lowSpecToggle ? lowSpecToggle.checked : false
                 }));
             }
+
+            if (lowSpecToggle) {
+                lowSpecToggle.addEventListener('change', (e) => {
+                    document.body.classList.toggle('low-spec-mode', e.target.checked);
+                    saveGlobalSettings();
+                    showToast(e.target.checked ? 'Simple GUI enabled (No Blur)' : 'Normal Glass GUI enabled');
+                });
+            }
+
             thumbnailToggle.addEventListener('change', (e) => { hoverThumbnailEnabled = e.target.checked; saveGlobalSettings(); });
             settingsScaleInput.addEventListener('input', () => {
                 const val = parseFloat(settingsScaleInput.value);
