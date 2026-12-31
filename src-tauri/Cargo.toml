@@ -1,6 +1,6 @@
 [package]
 name = "zenith-player"
-version = "2.5.1"
+version = "2.5.3"
 edition = "2024"
 description = "Media Player"
 authors = ["Erfan"]
