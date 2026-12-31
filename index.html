@@ -4265,9 +4265,8 @@ body.light-theme #pin-button:hover {
 }
 
 
-
 /* ==========================================================================
-   Low-Spec / Simple Mode (No Blur, No Glow, Flat Rendering)
+   Low-Spec / Simple Mode (No Blur, No Glow, Fast & Smooth Transition)
    ========================================================================== */
 body.low-spec-mode {
     --glass-surface: #14161f;
@@ -4286,15 +4285,33 @@ body.low-spec-mode.light-theme {
     --glass-border: #cbd5e1;
 }
 
-/* حذف کامل بلور، انیمیشن، ترنزیشن و will-change برای کمترین فشار روی GPU/CPU */
+/* حذف کامل بلور و بهینه‌سازی پردازش (حفظ انیمیشن‌های بسیار سبک و سریع 0.12 ثانیه‌ای) */
 body.low-spec-mode *,
 body.low-spec-mode *::before,
 body.low-spec-mode *::after {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    animation: none !important;
-    transition: none !important;
     will-change: auto !important;
+}
+
+/* 🌟 ترنزیشن نرم و سریع (0.12 ثانیه) برای باز شدن پنل‌ها و کنترل‌ها بدون لگ */
+body.low-spec-mode .controls-container,
+body.low-spec-mode #playlist-panel,
+body.low-spec-mode #history-panel,
+body.low-spec-mode #bookmark-panel,
+body.low-spec-mode #settings-panel,
+body.low-spec-mode #global-settings-panel,
+body.low-spec-mode #online-link-container,
+body.low-spec-mode #screenshot-modal {
+    transition: opacity 0.12s ease, transform 0.12s ease !important;
+}
+
+/* ترنزیشن بسیار سبک برای تغییر رنگ دکمه‌ها در حالت هاور */
+body.low-spec-mode .control-button,
+body.low-spec-mode .action-btn,
+body.low-spec-mode .playlist-item,
+body.low-spec-mode .history-item {
+    transition: background 0.1s ease, border-color 0.1s ease, color 0.1s ease !important;
 }
 
 /* حذف فیلتر سایه‌ی SVGها (بدون دست زدن به فیلتر Luma/Invert خودِ تگ video) */
@@ -4421,7 +4438,7 @@ body.low-spec-mode.light-theme #play-online-link-btn {
     color: #0f1729 !important;
 }
 
-/* جلوگیری از تغییر سایز/جهش در hover */
+/* جلوگیری از بزرگ و کوچک شدن دکمه‌ها در hover (برای حذف پرش تصویر و سبکی گرافیکی) */
 body.low-spec-mode .control-button:hover,
 body.low-spec-mode #play-pause-btn:hover,
 body.low-spec-mode #play-online-link-btn:hover,
@@ -4520,6 +4537,8 @@ body.low-spec-mode.light-theme .theme-switch button.active {
     background: #cbd5e1 !important;
     color: #0f1729 !important;
 }
+
+        
     </style>
 </head>
 <body>
